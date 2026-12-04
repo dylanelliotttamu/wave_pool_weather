@@ -2,6 +2,11 @@ name: Smoke Test
 
 on:
   workflow_dispatch:
+  # Promotion gate: every PR from staging (or anything else) into dev runs the
+  # full pipeline dry-run before it can reach production.
+  pull_request:
+    branches:
+      - dev
   schedule:
     - cron: '15 10 * * *'
 

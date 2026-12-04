@@ -169,6 +169,9 @@ $$
 ```
 scripts/pull_api_data.py     # Main data pipeline
 scripts/validate_repo.py     # Lightweight repo health checker
+scripts/auto_deploy_dev.sh   # Server deploy script (production and staging)
+cronjobs/                    # Server crontab lines for production and staging
+docs/staging.md              # Branch flow and staging setup
 tests/test_validate_repo.py  # Unit tests
 data/wave_pool_weather.db    # SQLite database (not tracked)
 data/forecasts/              # Exported per-location forecast text files
@@ -203,11 +206,21 @@ Set `WAVE_POOL_FORCE_REFRESH=1` to bypass the same-day API cache and re-fetch al
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `ci.yml` | push / PR to `dev`, `main` | Repo validation + unit tests |
-| `smoke-test.yml` | daily 10:15 UTC + manual | Full pipeline dry-run (`TEST_MODE=1`) |
+| `ci.yml` | push / PR to `staging`, `dev`, `main` | Repo validation + unit tests |
+| `smoke-test.yml` | PR to `dev`, daily 10:15 UTC + manual | Full pipeline dry-run (`TEST_MODE=1`) |
 | `auto-tag-main.yml` | push to `main` + manual | Create one annotated release tag and GitHub Release per new `main` commit |
 
 `auto-tag-main.yml` creates tags in the existing date-based format (`YY.M.D`). If more than one commit lands on `main` in the same UTC day, the workflow appends a numeric suffix such as `26.5.23.1`. After tagging, it also creates or reuses a GitHub Release with auto-generated release notes and a three-word title derived from the merged PR title, or the push commit title if no PR is attached.
+
+### Branch flow and staging
+
+```
+feature/* ──PR──▶ staging ──(check the staging site)──PR──▶ dev (production) ──release──▶ main
+```
+
+`dev` is production: the EC2 server deploys `origin/dev` into `/var/www/html` every hour (`cronjobs/ec2-auto-deploy.cron`). Open feature PRs against `staging` instead. A second checkout at `/var/www/staging` deploys `origin/staging` at minute 30 of every hour, with its own SQLite DB and `data/` (`cronjobs/ec2-staging-deploy.cron`). Once a change looks right there, promote it with a PR from `staging` into `dev`. Both cron lines run `scripts/auto_deploy_dev.sh`, which takes its checkout, branch, log, lock and output dir from env vars or flags and deploys production when none are set.
+
+See [docs/staging.md](docs/staging.md) for details and the one-time EC2 setup.
 
 ## 📚 References
 
