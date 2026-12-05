@@ -1,0 +1,7 @@
+# Staging site: deploy origin/staging into /var/www/staging every hour at minute 30,
+# offset from the production deploy at minute 0 so the two runs do not overlap.
+# Staging uses its own checkout, log, lock, SQLite DB and data/ (WAVE_POOL_BASE_OUTPUT_DIR),
+# so it never touches production. It runs staging's own copy of the deploy script,
+# so changes to that script are tried on staging first.
+# One-time setup is in docs/staging.md. Add the line below with: crontab -e
+30 * * * * /var/www/staging/scripts/auto_deploy_dev.sh --repo-dir /var/www/staging --branch staging --log-file /var/log/wavepool-staging-deploy.log --lock-file /tmp/wavepool-staging-deploy.lock --base-output-dir /var/www/staging
