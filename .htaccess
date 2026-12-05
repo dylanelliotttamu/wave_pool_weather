@@ -1,0 +1,22 @@
+# Browser caching for wavepoolweather.com (Apache).
+#
+# Without a Cache-Control header, browsers guess how long a file stays fresh from
+# its Last-Modified date, so a page that went unchanged for months can be served
+# from cache for days after a deploy. "no-cache" still lets the browser keep its
+# copy but makes it revalidate (ETag / Last-Modified) on every visit: unchanged
+# files cost a tiny 304 response, changed files arrive immediately.
+#
+# Apache only reads this file when the docroot has AllowOverride FileInfo (or All)
+# and mod_headers is enabled. See the EC2 setup issue for the one-time server change.
+
+<IfModule mod_headers.c>
+  # Pages, styles, scripts and forecast data change with every deploy or data pull.
+  <FilesMatch "\.(html?|css|js|json|csv|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  # Images, icons and the web manifest rarely change: keep them for a week.
+  <FilesMatch "\.(png|jpe?g|gif|svg|ico|webp|webmanifest)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
