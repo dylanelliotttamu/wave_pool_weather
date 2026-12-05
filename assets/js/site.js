@@ -48,6 +48,16 @@
     // Browser chrome (Safari / Android toolbar) follows the page background.
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#0e1318');
+    // Tab icon follows the theme: favicon-light.svg / -light-96x96.png / -light.ico sit beside the dark set.
+    // The link is replaced, not just edited, because some browsers only notice a new <link> element.
+    document.querySelectorAll('link[rel~="icon"]').forEach(link => {
+      const href = link.getAttribute('href') || '';
+      const next = href.replace(/favicon(?:-light)?(-96x96\.png|\.svg|\.ico)/, t === 'light' ? 'favicon-light$1' : 'favicon$1');
+      if (next === href) return;
+      const fresh = link.cloneNode();
+      fresh.setAttribute('href', next);
+      link.replaceWith(fresh);
+    });
     document.dispatchEvent(new CustomEvent('wpw:theme', { detail: t }));
   }
 
