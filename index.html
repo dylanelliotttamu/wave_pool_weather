@@ -25,30 +25,51 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header id="site-nav"></header>
 
-    <main id="main" class="page">
-        <section class="hero" id="hero">
-            <span class="eyebrow">Surf park forecasts</span>
-            <h1>Wave Pool <b>Weather</b></h1>
-            <p><strong>Wave Pool Weather</strong> brings you real water temperature forecasts for the world's top wave pools. We combine real-time weather data with a curated thermal energy balance model (WAVE-FEST) to predict pool temperatures up to 7 days ahead, so you always know which wetsuit to pack.</p>
-            <div class="actions">
-                <a class="btn primary" href="pool_temp_forecasts.html">View forecasts →</a>
-                <a class="btn" href="dashboard.html">Open the dashboard</a>
-                <a class="btn" href="news.html">Read news</a>
+    <main id="main" class="page home">
+        <section class="hero home-hero" id="hero">
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <span class="eyebrow">Surf park forecasts · 7 days</span>
+                    <h1>Wave Pool <b>Weather</b></h1>
+                    <p><strong>Wave Pool Weather</strong> forecasts water temperature, wind and session quality for the world's top wave pools. Our thermal energy balance model (WAVE-FEST) predicts pool temperatures up to 7 days ahead, so you always know which wetsuit to pack.</p>
+                    <div class="jump">
+                        <span class="jump-label" id="chipsLabel">Pick a pool</span>
+                        <div class="pool-chips" id="poolChips" role="group" aria-labelledby="chipsLabel">
+                            <span class="chip-skel"></span><span class="chip-skel"></span><span class="chip-skel"></span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <a class="btn primary" href="pool_temp_forecasts.html">All forecasts →</a>
+                        <a class="btn" href="dashboard.html">Dashboard</a>
+                    </div>
+                </div>
+                <article class="spot" id="spot" aria-live="polite" aria-label="Pool spotlight">
+                    <div class="scene" id="scene" aria-hidden="true"></div>
+                    <div class="spot-body" id="spotBody"><div class="empty">Loading today's conditions…</div></div>
+                </article>
             </div>
             <div id="heroWaves" aria-hidden="true"></div>
         </section>
 
-        <section aria-labelledby="todayTitle">
-            <div class="panel-head" style="padding:0 2px">
+        <section class="panel flush" aria-labelledby="weekTitle">
+            <div class="panel-head">
                 <div>
-                    <h2 id="todayTitle">Today at every pool</h2>
-                    <span class="sub">Water temperature, wind and the best session call. Tap a pool for its full forecast.</span>
+                    <h2 id="weekTitle">Week at a glance</h2>
+                    <span class="sub">Every pool for the next 7 days. Pick a day to open its forecast; ★ marks each pool's best day.</span>
                 </div>
-                <span class="badge" id="freshness"><span class="dot"></span><span>Loading data…</span></span>
+                <div class="glance-tools">
+                    <div class="seg" id="glanceMode" role="group" aria-label="Colour cells by">
+                        <button type="button" data-mode="rating">Sessions</button>
+                        <button type="button" data-mode="water">Water</button>
+                        <button type="button" data-mode="wind">Wind</button>
+                    </div>
+                    <span class="badge" id="freshness"><span class="dot"></span><span>Loading data…</span></span>
+                </div>
             </div>
-            <div class="pool-cards" id="poolCards">
-                <div class="panel empty">Loading pools…</div>
+            <div class="glance-wrap">
+                <table class="glance" id="glance"><caption class="sr-only">Seven-day conditions at every wave pool</caption><tbody><tr><td class="empty">Loading pools…</td></tr></tbody></table>
             </div>
+            <div class="glance-legend" id="glanceLegend" aria-hidden="true"></div>
         </section>
 
         <div class="grid-2">
@@ -56,7 +77,7 @@
                 <div class="panel-head">
                     <div>
                         <h2 id="mapTitle">Pool map</h2>
-                        <span class="sub">Markers show today's water temperature.</span>
+                        <span class="sub">Markers show today's water temperature. Tap one to open its forecast.</span>
                     </div>
                 </div>
                 <div class="mapbox home-map" id="mapbox" style="margin-top:12px">
@@ -74,27 +95,28 @@
             </section>
         </div>
 
-        <section aria-labelledby="exploreTitle">
-            <div class="panel-head" style="padding:0 2px"><h2 id="exploreTitle">Explore</h2></div>
-            <div class="links-grid">
-                <a class="panel link-card" href="pool_temp_forecasts.html">
-                    <h3>Pool temperature forecasts</h3>
-                    <p>7-day water temp predictions for every pool, from the WAVE-FEST model, plus wind and session calls.</p>
-                </a>
-                <a class="panel link-card" href="dashboard.html">
-                    <h3>Data dashboard</h3>
-                    <p>Visualize forecasts, wind patterns and temperature trends.</p>
-                </a>
-                <a class="panel link-card" href="news.html">
-                    <h3>Wave pool news</h3>
-                    <p>Booking info and tips for planning your session.</p>
-                </a>
-                <a class="panel link-card" href="learn_more.html">
-                    <h3>The science</h3>
-                    <p>How the energy-balance model turns weather into water temperature.</p>
-                </a>
-            </div>
-        </section>
+        <div class="grid-2">
+            <section class="panel" aria-labelledby="suitTitle">
+                <div class="panel-head">
+                    <div>
+                        <h2 id="suitTitle">Wetsuit guide</h2>
+                        <span class="sub">Where each pool's water sits today, and what to wear.</span>
+                    </div>
+                </div>
+                <div class="suit-guide" id="suitGuide"><div class="empty">Loading…</div></div>
+            </section>
+            <section class="panel" aria-labelledby="jumpTitle">
+                <div class="panel-head"><h2 id="jumpTitle">Jump in</h2></div>
+                <nav class="tiles" id="tiles" aria-labelledby="jumpTitle">
+                    <a class="tile" href="pool_temp_forecasts.html" data-icon="thermo"><b>Forecasts</b><span>7-day water temp, wind and session calls</span></a>
+                    <a class="tile" href="dashboard.html" data-icon="chart"><b>Dashboard</b><span>Charts of temperature, wind and sun</span></a>
+                    <a class="tile" href="learn_more.html" data-icon="flask"><b>The science</b><span>How WAVE-FEST turns weather into water temp</span></a>
+                    <a class="tile" href="news.html" data-icon="news"><b>News</b><span>Booking info and visitor tips</span></a>
+                    <a class="tile" href="feedback.html" data-icon="chat"><b>Feedback</b><span>Ideas, bugs or a pool to add</span></a>
+                    <a class="tile" href="about_contact.html" data-icon="person"><b>About</b><span>Who builds this and why</span></a>
+                </nav>
+            </section>
+        </div>
     </main>
 
     <footer id="site-footer"></footer>

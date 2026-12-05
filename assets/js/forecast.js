@@ -36,6 +36,11 @@
     const raw = decodeURIComponent(m[1]);
     return state.keys.find(k => k === raw || D.fileKey(k) === raw) || null;
   }
+  /* Optional "#pool=X&day=N" deep link (N = days from today, 0-6), used by the home page. */
+  function dayFromHash() {
+    const m = location.hash.match(/[#&]day=(\d+)/);
+    return m ? +m[1] : 0;
+  }
 
   /* ---------------- Header and picker ---------------- */
   function renderHead() {
@@ -599,7 +604,7 @@
   }
 
   let loadToken = 0;
-  async function selectPool(key, { animate = true } = {}) {
+  async function selectPool(key, { animate = true, day = 0 } = {}) {
     const token = ++loadToken;
     state.key = key;
     W.store.set('wpw-pool', key);
@@ -612,6 +617,7 @@
     stopPlay();
     setupTimeline();
     renderAll(); renderPicker();
+    if (day) selectDay(day);
   }
 
   async function loadEveryPool() {
@@ -659,7 +665,11 @@
     $('#scrub').addEventListener('input', e => { stopPlay(); setStep(+e.target.value); });
     $('#playBtn').addEventListener('click', () => (state.playing ? stopPlay() : startPlay()));
     setPlayIcon();
-    window.addEventListener('hashchange', () => { const k = keyFromHash(); if (k && k !== state.key) selectPool(k); });
+    window.addEventListener('hashchange', () => {
+      const k = keyFromHash();
+      if (k && k !== state.key) selectPool(k, { day: dayFromHash() });
+      else if (k) selectDay(dayFromHash());
+    });
     document.addEventListener('wpw:units', () => { renderAll(); renderPicker(); });
     document.addEventListener('wpw:theme', () => {
       if (tiles) tiles.setUrl(tileUrl());
@@ -683,7 +693,7 @@
     const want = keyFromHash() || W.store.get('wpw-pool', null);
     const key = state.keys.includes(want) ? want : state.keys[0];
     initMap();
-    await selectPool(key, { animate: false });
+    await selectPool(key, { animate: false, day: keyFromHash() ? dayFromHash() : 0 });
     loadEveryPool();
   }
 
