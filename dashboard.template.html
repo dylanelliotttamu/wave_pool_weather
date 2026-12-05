@@ -4,238 +4,118 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wave Pool Weather Dashboard</title>
+    <script>document.documentElement.dataset.theme=localStorage.getItem('wpw-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');</script>
     <link rel="icon" type="image/png" href="/assets/favicons/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicons/favicon.svg" />
     <link rel="shortcut icon" href="/assets/favicons/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicons/apple-touch-icon.png" />
     <link rel="manifest" href="/assets/favicons/site.webmanifest" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/wpw.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="assets/js/site.js" defer></script>
     <style>
-        :root {
-            --bg: #2b3137;
-            --bg-deep: #1f252c;
-            --panel: #3d444c;
-            --panel-soft: #2d343b;
-            --text: #f2f5f7;
-            --muted: #aeb8c1;
-            --accent: #7be0d6;
-            --accent-2: #f5c96a;
-            --border: rgba(255,255,255,0.08);
-        }
-        body {
-            font-family: 'Inter', 'Lato', sans-serif;
-            margin: 0;
-            padding: 20px;
-            background:
-                radial-gradient(circle at top, rgba(123,224,214,0.14), transparent 34%),
-                linear-gradient(180deg, #1f252c 0%, #2b3137 48%, #242a31 100%);
-            color: var(--text);
-        }
-        .navbar {
-            background-color: var(--bg-deep);
-            border-bottom: 1px solid var(--border);
-            overflow: hidden;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        .navbar a {
-            color: var(--muted);
-            text-align: center;
-            padding: 14px 20px;
-            text-decoration: none;
-            font-size: 17px;
-            transition: color 0.3s ease;
-        }
-        .navbar a:hover {
-            color: var(--accent-2);
-        }
-        .navbar a.active {
-            color: var(--accent);
-            border-bottom: 2px solid var(--accent);
-        }
-        .container {
-            max-width: 1200px;
-            margin: 24px auto 0;
-        }
-        h1 {
-            text-align: center;
-            color: #fff;
-        }
-        .chart-container {
-            background: linear-gradient(180deg, rgba(61, 68, 76, 0.94), rgba(45, 52, 59, 0.98));
-            border-radius: 18px;
-            box-shadow: 0 18px 40px rgba(0,0,0,0.22);
-            margin: 20px 0;
-            padding: 20px;
-            border: 1px solid var(--border);
-        }
-        .chart-container h2 {
-            color: var(--accent);
-        }
-        .chart {
-            width: 100%;
-            height: 400px;
-        }
-        /* Wrapper enables the tap-hint badge to overlay the canvas */
-        .chart-wrapper {
-            position: relative;
-            display: block;
-        }
-        /* "Tap to expand" badge — only shown on mobile */
-        .tap-hint {
-            display: none;
-        }
-        /* ── Fullscreen chart modal ── */
+        .dash-chart { position: relative; height: 320px; cursor: zoom-in; }
+        .dash-chart.tall { height: 380px; }
+        .dash-chart canvas { position: absolute; inset: 0; }
+        .tap-hint { display: none; }
         #chartModal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: rgba(0, 0, 0, 0.92);
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-            box-sizing: border-box;
+            display: none; position: fixed; inset: 0; z-index: 9999;
+            background: var(--bg);
+            flex-direction: column; align-items: center; justify-content: center; padding: 12px;
         }
-        #chartModal.open {
-            display: flex;
-        }
-        #modalHeader {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-        #modalTitle {
-            color: var(--accent);
-            font-size: 15px;
-            font-weight: 600;
-            flex: 1;
-            margin: 0;
-            padding-right: 8px;
-        }
+        #chartModal.open { display: flex; }
+        #modalHeader { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        #modalTitle { color: var(--text); font-size: 15px; font-weight: 700; flex: 1; margin: 0; padding-right: 8px; }
         #modalClose {
-            background: rgba(61, 68, 76, 0.96);
-            color: #fff;
-            border: none;
-            border-radius: 50%;
-            width: 36px;
-            height: 36px;
-            font-size: 20px;
-            line-height: 1;
-            cursor: pointer;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 50%;
+            width: 36px; height: 36px; font-size: 18px; line-height: 1; cursor: pointer; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
         }
-        #modalClose:hover {
-            background: #e74c3c;
-        }
-        #modalCanvasWrap {
-            width: 100%;
-            flex: 1;
-            position: relative;
-        }
-        #modalCanvas {
-            width: 100% !important;
-            height: 100% !important;
-        }
+        #modalClose:hover { background: var(--danger); color: #fff; }
+        #modalCanvasWrap { width: 100%; flex: 1; position: relative; }
+        #modalCanvas { width: 100% !important; height: 100% !important; }
         @media (max-width: 600px) {
-            .chart {
-                height: 260px;
-            }
-            .chart-container {
-                padding: 12px;
-            }
-            /* Show the tap-hint badge on touch devices */
+            .dash-chart, .dash-chart.tall { height: 260px; }
             .tap-hint {
-                display: block;
-                position: absolute;
-                bottom: 8px;
-                right: 8px;
-                background: rgba(123, 224, 214, 0.85);
-                color: var(--bg-deep);
-                font-size: 11px;
-                font-weight: 600;
-                padding: 3px 8px;
-                border-radius: 12px;
-                pointer-events: none;
-                letter-spacing: 0.3px;
+                display: block; position: absolute; bottom: 8px; right: 8px; z-index: 1;
+                background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 600;
+                padding: 3px 8px; border-radius: 12px; pointer-events: none;
             }
         }
     </style>
 </head>
-<body>
-    <!-- Navigation Bar -->
-    <div class="navbar">
-        <a href="index.html">Home</a>
-        <a href="pool_temp_forecasts.html">Pool Temperature Forecasts</a>
-        <a href="news.html">Wave Pool News</a>
-        <a href="about_contact.html">About/Contact</a>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="feedback.html">Feedback</a>
-    </div>
+<body data-page="dashboard">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header id="site-nav"></header>
 
-    <div class="container">
-        <h1>Wave Pool Weather Dashboard - __LOCATION__</h1>
-
-        <div class="chart-container">
-            <h2 id="poolTempHeading">__LOCATION__ Pool Temperature Forecast</h2>
-            <div class="chart-wrapper">
-                <canvas id="poolTempChart" class="chart"></canvas>
-                <span class="tap-hint">Tap to expand</span>
+    <main id="main" class="page">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Data dashboard</span>
+                <h1>Wave Pool Weather Dashboard - __LOCATION__</h1>
+                <p>The last few days and the forecast ahead. Dashed lines and gold bars are forecasts. Click any chart to expand it.</p>
             </div>
+            <a class="btn" href="pool_temp_forecasts.html">See the 7-day forecast →</a>
         </div>
 
-        <div class="chart-container">
-            <h2>__LOCATION__ Air Temperature Forecast</h2>
-            <div class="chart-wrapper">
-                <canvas id="airTempChart" class="chart"></canvas>
+        <section class="panel">
+            <div class="panel-head"><h2 id="poolTempHeading">__LOCATION__ Pool Temperature Forecast</h2></div>
+            <div class="dash-chart tall chart-wrapper">
+                <canvas id="poolTempChart"></canvas>
                 <span class="tap-hint">Tap to expand</span>
             </div>
-        </div>
+        </section>
 
-        <div class="chart-container">
-            <h2>__LOCATION__ Humidity Forecast</h2>
-            <div class="chart-wrapper">
-                <canvas id="humidityChart" class="chart"></canvas>
-                <span class="tap-hint">Tap to expand</span>
-            </div>
+        <div class="grid-2">
+            <section class="panel">
+                <div class="panel-head"><h2>__LOCATION__ Air Temperature Forecast</h2></div>
+                <div class="dash-chart chart-wrapper">
+                    <canvas id="airTempChart"></canvas>
+                    <span class="tap-hint">Tap to expand</span>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>__LOCATION__ Humidity Forecast</h2></div>
+                <div class="dash-chart chart-wrapper">
+                    <canvas id="humidityChart"></canvas>
+                    <span class="tap-hint">Tap to expand</span>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>__LOCATION__ Wind Speed Forecast</h2></div>
+                <div class="dash-chart chart-wrapper">
+                    <canvas id="windChart"></canvas>
+                    <span class="tap-hint">Tap to expand</span>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>__LOCATION__ Solar Radiation Forecast</h2></div>
+                <div class="dash-chart chart-wrapper">
+                    <canvas id="solarChart"></canvas>
+                    <span class="tap-hint">Tap to expand</span>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>__LOCATION__ Wind Rose</h2></div>
+                <div class="dash-chart chart-wrapper">
+                    <canvas id="windRoseChart"></canvas>
+                    <span class="tap-hint">Tap to expand</span>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>Reading these charts</h2></div>
+                <div class="prose" style="max-width:none">
+                    <p class="note">Pool temperature comes from the WAVE-FEST energy-balance model, driven by the air temperature, humidity, wind and solar radiation shown here. Warm, sunny, calm days heat the pool; windy, dry nights cool it fastest.</p>
+                    <p class="note">The wind rose counts how often the wind blows from each direction over the period shown. For session calls by break, see the <a href="pool_temp_forecasts.html">forecasts page</a>, or read <a href="learn_more.html">how the model works</a>.</p>
+                </div>
+            </section>
         </div>
+    </main>
 
-        <div class="chart-container">
-            <h2>__LOCATION__ Wind Speed Forecast</h2>
-            <div class="chart-wrapper">
-                <canvas id="windChart" class="chart"></canvas>
-                <span class="tap-hint">Tap to expand</span>
-            </div>
-        </div>
-
-        <div class="chart-container">
-            <h2>__LOCATION__ Solar Radiation Forecast</h2>
-            <div class="chart-wrapper">
-                <canvas id="solarChart" class="chart"></canvas>
-                <span class="tap-hint">Tap to expand</span>
-            </div>
-        </div>
-
-        <div class="chart-container">
-            <h2>__LOCATION__ Wind Rose</h2>
-            <div class="chart-wrapper">
-                <canvas id="windRoseChart" class="chart"></canvas>
-                <span class="tap-hint">Tap to expand</span>
-            </div>
-        </div>
-    </div>
+    <footer id="site-footer"></footer>
 
     <!-- Fullscreen chart modal (mobile expand) -->
     <div id="chartModal" role="dialog" aria-modal="true" aria-label="Expanded chart">
@@ -253,12 +133,47 @@
 
         // ── Chart registry: stores config for each chart so the modal can re-render ──
         const chartRegistry = new Map(); // id → { title, config }
+        const chartInstances = new Map(); // id → Chart
         let modalChartInstance = null;
+        let modalOpenId = null;
 
         function makeChart(id, title, config) {
+            if (chartInstances.has(id)) chartInstances.get(id).destroy();
+            config.options = Object.assign({ responsive: true, maintainAspectRatio: false }, config.options);
             const instance = new Chart(document.getElementById(id), config);
             chartRegistry.set(id, { title, config });
+            chartInstances.set(id, instance);
             return instance;
+        }
+
+        // ── Theme colours: read from the site's CSS tokens so charts follow dark/light mode ──
+        function token(name) {
+            return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        }
+        function alpha(hex, a) {
+            const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+            if (!m) return hex;
+            return `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${a})`;
+        }
+        function palette() {
+            return {
+                text: token('--text'), muted: token('--muted'), line: token('--line'),
+                water: token('--water'), sun: token('--sun'), warn: token('--warn'),
+                danger: token('--danger'), good: token('--good'), epic: token('--epic'), accent: token('--accent'),
+            };
+        }
+        function applyChartDefaults(C) {
+            Chart.defaults.color = C.muted;
+            Chart.defaults.borderColor = C.line;
+            Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+            Chart.defaults.plugins.title.color = C.text;
+            Chart.defaults.plugins.title.font = { size: 13, weight: '600' };
+            Chart.defaults.plugins.legend.labels.boxWidth = 14;
+            Chart.defaults.plugins.tooltip.backgroundColor = alpha(token('--panel-2') || '#1e2730', 0.96);
+            Chart.defaults.plugins.tooltip.titleColor = C.text;
+            Chart.defaults.plugins.tooltip.bodyColor = C.text;
+            Chart.defaults.plugins.tooltip.borderColor = C.line;
+            Chart.defaults.plugins.tooltip.borderWidth = 1;
         }
 
         // ── Fullscreen modal logic ──
@@ -271,7 +186,7 @@
         function openModal(id) {
             const entry = chartRegistry.get(id);
             if (!entry) return;
-
+            modalOpenId = id;
             modalTitle.textContent = entry.title;
 
             // Destroy any previous modal chart
@@ -300,15 +215,21 @@
             modalChartInstance = new Chart(modalCanvas, clonedConfig);
             modal.classList.add('open');
             document.body.style.overflow = 'hidden';
+            modalClose.focus();
         }
 
         function closeModal() {
+            if (!modal.classList.contains('open')) return;
             modal.classList.remove('open');
             document.body.style.overflow = '';
+            Chart.defaults.font.size = tickFontSize;
             if (modalChartInstance) {
                 modalChartInstance.destroy();
                 modalChartInstance = null;
             }
+            const back = modalOpenId && document.getElementById(modalOpenId);
+            modalOpenId = null;
+            if (back) back.focus();
         }
 
         modalClose.addEventListener('click', closeModal);
@@ -321,21 +242,17 @@
 
         // Re-render modal chart on orientation change / resize while open
         window.addEventListener('resize', function () {
-            if (modal.classList.contains('open') && modalChartInstance) {
-                const openId = [...chartRegistry.keys()].find(id => {
-                    const t = chartRegistry.get(id);
-                    return t && modalTitle.textContent === t.title;
-                });
-                if (openId) openModal(openId);
-            }
+            if (modal.classList.contains('open') && modalChartInstance && modalOpenId) openModal(modalOpenId);
         });
 
-        // Attach tap/click listeners to every chart wrapper (always, not just mobile)
-        // so users can expand on desktop too; on mobile the tap-hint badge is shown via CSS
+        // Attach tap/click listeners to every chart so users can expand on desktop too;
+        // on mobile the tap-hint badge is shown via CSS.
         document.querySelectorAll('.chart-wrapper canvas').forEach(canvas => {
-            canvas.style.cursor = 'zoom-in';
-            canvas.addEventListener('click', function () {
-                openModal(this.id);
+            canvas.setAttribute('tabindex', '0');
+            canvas.setAttribute('role', 'button');
+            canvas.addEventListener('click', function () { openModal(this.id); });
+            canvas.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(this.id); }
             });
         });
 
@@ -392,205 +309,135 @@
             poolHeading.textContent = `${poolChartLocationLabel} Pool Temperature Forecast`;
         }
 
-        // Pool Temp Chart
-        makeChart('poolTempChart', `${poolChartLocationLabel} Pool Temperature Forecast`, {
-            type: 'line',
-            data: {
-                labels: visibleDates,
-                datasets: [
-                    {
-                        label: 'Historical Pool Temp (°F)',
-                        data: poolSplit.historical,
-                        borderColor: '#7be0d6',
-                        backgroundColor: 'rgba(123,224,214,0.08)',
-                        fill: true,
-                        tension: 0.25
-                    },
-                    {
-                        label: 'Forecast Pool Temp (°F)',
-                        data: poolSplit.forecast,
-                        borderColor: '#ffd166',
-                        backgroundColor: 'rgba(255,209,102,0.08)',
-                        borderDash: [6, 6],
-                        fill: false,
-                        tension: 0.25
-                    }
-                ]
-            },
-            options: {
-                plugins: {
-                    title: { display: true, text: `${poolChartLocationLabel} Pool Temperature Forecast (°F)` },
-                    legend: { display: true }
+        function axes(xTitle, yTitle, extraY) {
+            return {
+                x: { title: { display: true, text: xTitle, font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } }, grid: { display: false } },
+                y: Object.assign({ title: { display: true, text: yTitle, font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } }, extraY || {})
+            };
+        }
+        function lineSets(split, label, unit, histColor, fcColor) {
+            return [
+                {
+                    label: `Historical ${label} (${unit})`, data: split.historical,
+                    borderColor: histColor, backgroundColor: alpha(histColor, 0.12),
+                    fill: true, tension: 0.25, pointRadius: 2, borderWidth: 2
                 },
-                scales: {
-                    x: { title: { display: true, text: 'Date', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } },
-                    y: { title: { display: true, text: 'Pool Temperature (°F)', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } }
+                {
+                    label: `Forecast ${label} (${unit})`, data: split.forecast,
+                    borderColor: fcColor, backgroundColor: alpha(fcColor, 0.1),
+                    borderDash: [6, 6], fill: false, tension: 0.25, pointRadius: 2, borderWidth: 2
                 }
-            }
-        });
+            ];
+        }
+        function barSets(split, label, unit, histColor, fcColor) {
+            return [
+                { label: `Historical ${label} (${unit})`, data: split.historical, backgroundColor: alpha(histColor, 0.7), borderRadius: 3 },
+                { label: `Forecast ${label} (${unit})`, data: split.forecast, backgroundColor: alpha(fcColor, 0.7), borderRadius: 3 }
+            ];
+        }
 
-        // Air Temp Chart
-        makeChart('airTempChart', `${chartLocation} Air Temperature Forecast`, {
-            type: 'line',
-            data: {
-                labels: visibleDates,
-                datasets: [
-                    {
-                        label: 'Historical Air Temp (°F)',
-                        data: airSplit.historical,
-                        borderColor: '#7ad3ff',
-                        backgroundColor: 'rgba(122,211,255,0.08)',
-                        fill: true,
-                        tension: 0.25
-                    },
-                    {
-                        label: 'Forecast Air Temp (°F)',
-                        data: airSplit.forecast,
-                        borderColor: '#ff7b72',
-                        backgroundColor: 'rgba(255,123,114,0.08)',
-                        borderDash: [6, 6],
-                        fill: false,
-                        tension: 0.25
-                    }
-                ]
-            },
-            options: {
-                plugins: {
-                    title: { display: true, text: `${chartLocation} Air Temperature Forecast (°F)` },
-                    legend: { display: true }
-                },
-                scales: {
-                    x: { title: { display: true, text: 'Date', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } },
-                    y: { title: { display: true, text: 'Air Temperature (°F)', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } }
-                }
-            }
-        });
+        function buildCharts() {
+            const C = palette();
+            applyChartDefaults(C);
 
-        // Humidity Chart
-        makeChart('humidityChart', `${chartLocation} Humidity Forecast`, {
-            type: 'bar',
-            data: {
-                labels: visibleDates,
-                datasets: [
-                    {
-                        label: 'Historical Humidity (%)',
-                        data: humiditySplit.historical,
-                        backgroundColor: 'rgba(78,205,196,0.7)'
+            // Pool Temp Chart
+            makeChart('poolTempChart', `${poolChartLocationLabel} Pool Temperature Forecast`, {
+                type: 'line',
+                data: { labels: visibleDates, datasets: lineSets(poolSplit, 'Pool Temp', '°F', C.water, C.sun) },
+                options: {
+                    plugins: {
+                        title: { display: true, text: `${poolChartLocationLabel} Pool Temperature Forecast (°F)` },
+                        legend: { display: true }
                     },
-                    {
-                        label: 'Forecast Humidity (%)',
-                        data: humiditySplit.forecast,
-                        backgroundColor: 'rgba(255,209,102,0.7)'
-                    }
-                ]
-            },
-            options: {
-                plugins: {
-                    title: { display: true, text: `${chartLocation} Humidity Forecast (%)` },
-                    legend: { display: true }
-                },
-                scales: {
-                    x: { title: { display: true, text: 'Date', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } },
-                    y: { title: { display: true, text: 'Humidity (%)', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } }, min: 0, max: 100 }
+                    scales: axes('Date', 'Pool Temperature (°F)')
                 }
-            }
-        });
+            });
 
-        // Wind Speed Chart
-        makeChart('windChart', `${chartLocation} Wind Speed Forecast`, {
-            type: 'line',
-            data: {
-                labels: visibleDates,
-                datasets: [
-                    {
-                        label: 'Historical Wind Speed (m/s)',
-                        data: windSplit.historical,
-                        borderColor: '#7be0d6',
-                        backgroundColor: 'rgba(123,224,214,0.08)',
-                        fill: true,
-                        tension: 0.25
+            // Air Temp Chart
+            makeChart('airTempChart', `${chartLocation} Air Temperature Forecast`, {
+                type: 'line',
+                data: { labels: visibleDates, datasets: lineSets(airSplit, 'Air Temp', '°F', C.warn, C.danger) },
+                options: {
+                    plugins: {
+                        title: { display: true, text: `${chartLocation} Air Temperature Forecast (°F)` },
+                        legend: { display: true }
                     },
-                    {
-                        label: 'Forecast Wind Speed (m/s)',
-                        data: windSplit.forecast,
-                        borderColor: '#ff9f1c',
-                        backgroundColor: 'rgba(255,159,28,0.08)',
-                        borderDash: [6, 6],
-                        fill: false,
-                        tension: 0.25
-                    }
-                ]
-            },
-            options: {
-                plugins: {
-                    title: { display: true, text: `${chartLocation} Wind Speed Forecast (m/s)` },
-                    legend: { display: true }
-                },
-                scales: {
-                    x: { title: { display: true, text: 'Date', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } },
-                    y: { title: { display: true, text: 'Wind Speed (m s⁻¹)', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } }
+                    scales: axes('Date', 'Air Temperature (°F)')
                 }
-            }
-        });
+            });
 
-        // Solar Radiation Chart
-        makeChart('solarChart', `${chartLocation} Solar Radiation Forecast`, {
-            type: 'bar',
-            data: {
-                labels: visibleDates,
-                datasets: [
-                    {
-                        label: 'Historical Solar Radiation (MJ/m²/day)',
-                        data: solarSplit.historical,
-                        backgroundColor: 'rgba(78,205,196,0.7)'
+            // Humidity Chart
+            makeChart('humidityChart', `${chartLocation} Humidity Forecast`, {
+                type: 'bar',
+                data: { labels: visibleDates, datasets: barSets(humiditySplit, 'Humidity', '%', C.water, C.sun) },
+                options: {
+                    plugins: {
+                        title: { display: true, text: `${chartLocation} Humidity Forecast (%)` },
+                        legend: { display: true }
                     },
-                    {
-                        label: 'Forecast Solar Radiation (MJ/m²/day)',
-                        data: solarSplit.forecast,
-                        backgroundColor: 'rgba(255,209,102,0.7)'
-                    }
-                ]
-            },
-            options: {
-                plugins: {
-                    title: { display: true, text: `${chartLocation} Solar Radiation Forecast (MJ m⁻² day⁻¹)` },
-                    legend: { display: true }
-                },
-                scales: {
-                    x: { title: { display: true, text: 'Date', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } },
-                    y: { title: { display: true, text: 'Solar Radiation (MJ m⁻² day⁻¹)', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } }
+                    scales: axes('Date', 'Humidity (%)', { min: 0, max: 100 })
                 }
-            }
-        });
+            });
 
-        // Wind Rose
-        makeChart('windRoseChart', `${chartLocation} Wind Rose`, {
-            type: 'polarArea',
-            data: {
-                labels: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
-                datasets: [{
-                    label: 'Wind Direction Frequency',
-                    data: realData.windBins,
-                    backgroundColor: [
-                        'rgba(255, 99, 132, 0.5)',
-                        'rgba(54, 162, 235, 0.5)',
-                        'rgba(255, 205, 86, 0.5)',
-                        'rgba(75, 192, 192, 0.5)',
-                        'rgba(153, 102, 255, 0.5)',
-                        'rgba(255, 159, 64, 0.5)',
-                        'rgba(199, 199, 199, 0.5)',
-                        'rgba(83, 102, 255, 0.5)'
-                    ]
-                }]
-            },
-            options: {
-                plugins: {
-                    title: { display: true, text: `${chartLocation} Wind Direction Frequency` }
-                },
-                scales: {
-                    r: { title: { display: true, text: 'Frequency (count)', font: { size: axisTitleFontSize } }, ticks: { font: { size: tickFontSize } } }
+            // Wind Speed Chart
+            makeChart('windChart', `${chartLocation} Wind Speed Forecast`, {
+                type: 'line',
+                data: { labels: visibleDates, datasets: lineSets(windSplit, 'Wind Speed', 'm/s', C.good, C.warn) },
+                options: {
+                    plugins: {
+                        title: { display: true, text: `${chartLocation} Wind Speed Forecast (m/s)` },
+                        legend: { display: true }
+                    },
+                    scales: axes('Date', 'Wind Speed (m s⁻¹)')
                 }
-            }
+            });
+
+            // Solar Radiation Chart
+            makeChart('solarChart', `${chartLocation} Solar Radiation Forecast`, {
+                type: 'bar',
+                data: { labels: visibleDates, datasets: barSets(solarSplit, 'Solar Radiation', 'MJ/m²/day', C.warn, C.sun) },
+                options: {
+                    plugins: {
+                        title: { display: true, text: `${chartLocation} Solar Radiation Forecast (MJ m⁻² day⁻¹)` },
+                        legend: { display: true }
+                    },
+                    scales: axes('Date', 'Solar Radiation (MJ m⁻² day⁻¹)')
+                }
+            });
+
+            // Wind Rose
+            const rose = [C.water, C.accent, C.good, C.sun, C.warn, C.danger, C.epic, C.muted];
+            makeChart('windRoseChart', `${chartLocation} Wind Rose`, {
+                type: 'polarArea',
+                data: {
+                    labels: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+                    datasets: [{
+                        label: 'Wind Direction Frequency',
+                        data: realData.windBins,
+                        backgroundColor: rose.map(c => alpha(c, 0.55)),
+                        borderColor: rose,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    plugins: {
+                        title: { display: true, text: `${chartLocation} Wind Direction Frequency` }
+                    },
+                    scales: {
+                        r: {
+                            title: { display: true, text: 'Frequency (count)', font: { size: axisTitleFontSize } },
+                            ticks: { font: { size: tickFontSize }, backdropColor: 'transparent' },
+                            grid: { color: C.line }, angleLines: { color: C.line }
+                        }
+                    }
+                }
+            });
+        }
+
+        buildCharts();
+        // Rebuild with the new colours when the visitor switches dark/light mode.
+        document.addEventListener('wpw:theme', function () {
+            requestAnimationFrame(buildCharts);
         });
     </script>
 </body>
