@@ -256,10 +256,15 @@ def calculate_wind_ratings(wind_direction, break_name, location="Waco"):
     Returns:
         dict {
             'barrel_score': 0-100,
-            'barrel_rating': 'Epic' | 'Good' or None (not displayed if Poor),
+            'barrel_rating': 'Epic' | 'Good' | 'Fair' | 'Poor',
             'air_score': 0-100,
-            'air_rating': 'Epic' | 'Good' or None (not displayed if Poor),
+            'air_rating': 'Epic' | 'Good' | 'Fair' | 'Poor',
         }
+
+    Every configured break always gets a rating. The tiers step out in 45° bands:
+    barrel Epic <= 15° from ideal, Good <= 60°, Fair <= 105°, Poor beyond;
+    air Epic inside the excellent range, Good <= 45° outside it, Fair <= 90°, Poor beyond.
+    Ratings are None only for an unknown break or when air validation is disabled.
     """
     config = load_breaks_config(location)
     wind_direction = normalize_wind_direction(wind_direction)
@@ -278,6 +283,7 @@ def calculate_wind_ratings(wind_direction, break_name, location="Waco"):
     barrel_ideal = break_config['barrel_ideal_angle']
     barrel_epic_tol = 15
     barrel_good_tol = 60
+    barrel_fair_tol = 105
     angle_diff = calculate_angular_distance(wind_direction, barrel_ideal)
 
     if angle_diff <= barrel_epic_tol:
@@ -288,7 +294,7 @@ def calculate_wind_ratings(wind_direction, break_name, location="Waco"):
         barrel_rating = 'Good'
     else:
         barrel_score = max(0, 40 - ((angle_diff - barrel_good_tol) / 135 * 40))
-        barrel_rating = None  # Don't display Poor
+        barrel_rating = 'Fair' if angle_diff <= barrel_fair_tol else 'Poor'
 
     # AIR WIND SCORING (can be disabled for testing)
     if DISABLE_AIR_WIND_VALIDATION:
@@ -309,12 +315,12 @@ def calculate_wind_ratings(wind_direction, break_name, location="Waco"):
                 wind_direction, air_range_min, air_range_max
             )
 
-            if distance_to_range <= 45:  # Fair range (±45° beyond excellent)
+            if distance_to_range <= 45:  # Good: within 45° of the excellent range
                 air_score = 70 - (distance_to_range / 45 * 30)  # 70 to 40
                 air_rating = 'Good'
-            else:  # Poor (hidden in UI)
+            else:
                 air_score = max(0, 40 - ((distance_to_range - 45) / 135 * 40))
-                air_rating = None  # Don't display Poor
+                air_rating = 'Fair' if distance_to_range <= 90 else 'Poor'
 
     return {
         'barrel_score': round(barrel_score),

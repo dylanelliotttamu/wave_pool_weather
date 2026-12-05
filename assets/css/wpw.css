@@ -37,6 +37,7 @@
   /* Ratings */
   --epic: #8b5cf6;
   --good: #22c55e;
+  --fair: #f2b134;
   --poor: #4b5563;
   --on-rate: #ffffff;
 
@@ -72,6 +73,7 @@ html[data-theme="light"] {
   --warn: #c77700;
   --epic: #7c3aed;
   --good: #16a34a;
+  --fair: #e9a21b;
   --poor: #8a94a0;
   --shadow: 0 1px 2px rgba(16, 24, 32, 0.06), 0 6px 18px rgba(16, 24, 32, 0.06);
   --sky-1: #5fb8f5; --sky-2: #b9e3ff; --hill: #5f9f6c; --hill-2: #7dbb83; --deck: #c3c9cf; --foam: #ffffff; --star: transparent;
@@ -223,6 +225,7 @@ p { margin: 0 0 0.8em; }
 .rt { color: var(--on-rate); }
 .rt-epic { background: var(--epic); }
 .rt-good { background: var(--good); }
+.rt-fair { background: var(--fair); color: #1d1606; }
 .rt-poor { background: var(--poor); }
 .rt-none { background: var(--panel-3); color: var(--muted); }
 .rating-pill {
