@@ -115,16 +115,18 @@
   const RATING_TEXT = {
     Epic: 'Optimal wind for this style: clean, well-shaped waves.',
     Good: 'Favourable wind with minor compromises. Solid sessions likely.',
+    Fair: 'Workable wind but off the ideal angle. Rideable, with some chop or less shape.',
     Poor: 'Unfavourable wind for this style. Expect challenging conditions.',
   };
   function normRating(r) {
     const s = (r || '').trim().toLowerCase();
     if (!s) return null;
     if (s === 'epic' || s === 'excellent') return 'Epic';
-    if (s === 'good' || s === 'fair') return 'Good';
+    if (s === 'good') return 'Good';
+    if (s === 'fair') return 'Fair';
     return 'Poor';
   }
-  const rank = r => ({ Epic: 3, Good: 2, Poor: 1 }[r] || 0);
+  const rank = r => ({ Epic: 4, Good: 3, Fair: 2, Poor: 1 }[r] || 0);
   const rateClass = r => (r ? `rt-${r.toLowerCase()}` : 'rt-none');
   function bestBreak(day) {
     let best = null;

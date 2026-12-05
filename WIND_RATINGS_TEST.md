@@ -1,3 +1,5 @@
+> **Note (Dec 2026):** Poor ratings are no longer hidden, and a Fair tier was added. Every configured break is now rated Epic, Good, Fair or Poor in 45° steps (barrel: Epic ≤15°, Good ≤60°, Fair ≤105° from ideal; air: Epic inside the excellent range, Good ≤45°, Fair ≤90° outside it). The examples below describe the earlier logic; `tests/test_wind_ratings.py` covers the current rules.
+
 # Wind Ratings Test Guide
 
 ## Quick Start
@@ -33,7 +35,7 @@ cp data/forecasts/forecasted_pool_temps_Waco.txt.backup data/forecasts/forecaste
 ### Option 3: Run Calculation Tests
 Verify the wind rating calculations are correct:
 ```bash
-python3 scripts/test_wind_ratings.py
+python3 -m unittest tests.test_wind_ratings
 ```
 
 ## Test Scenarios
@@ -129,7 +131,7 @@ date,pool_temp_F
 
 ```bash
 # Test Python calculations
-python3 scripts/test_wind_ratings.py
+python3 -m unittest tests.test_wind_ratings
 
 # View HTML test locally
 open test_wind_ratings.html
@@ -170,7 +172,7 @@ Days with no positive ratings show minimal or blank ratings section.
 3. Open browser console for JavaScript errors
 
 ### Calculation discrepancies  
-- Run `python3 scripts/test_wind_ratings.py` to verify
+- Run `python3 -m unittest tests.test_wind_ratings` to verify
 - Check breaks_config.json has correct wave vectors
 - Verify tolerance values (currently +/- 30 degrees)
 
