@@ -180,7 +180,7 @@
     let bi = -1, score = 0;
     p.days.forEach((d, i) => {
       const b = D.bestBreak(d);
-      if (D.rank(b && b.rating) < 2) return;
+      if (D.rank(b && b.rating) < D.rank('Good')) return;
       const sc = D.rank(b.rating) * 1000 + (fin(d.water) ? d.water : 0);
       if (sc > score) { score = sc; bi = i; }
     });
@@ -227,7 +227,7 @@
     } else if (state.mode === 'wind') {
       L.innerHTML = `<span>${W.wind(0)} ${ramp(x => D.windColor(x), 0, 30)} ${W.wind(30)} ${W.windLabel()}</span>${note}${star}`;
     } else {
-      L.innerHTML = ['Epic', 'Good', 'Poor'].map(r => `<span><i class="swatch" style="background:${ratingVar(r)}"></i>${r}</span>`).join('') +
+      L.innerHTML = ['Epic', 'Good', 'Fair', 'Poor'].map(r => `<span><i class="swatch" style="background:${ratingVar(r)}"></i>${r}</span>`).join('') +
         '<span>Colour = best break that day</span>' + note + star;
     }
     document.querySelectorAll('#glanceMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
@@ -242,7 +242,7 @@
       p.days.forEach((d, i) => {
         D.BREAKS.forEach(b => {
           const r = d.ratings[b.key];
-          if (D.rank(r) >= 2) items.push({ k, d, i, b, r });
+          if (D.rank(r) >= D.rank('Good')) items.push({ k, d, i, b, r });
         });
       });
     });

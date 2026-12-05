@@ -45,6 +45,9 @@
       btn.setAttribute('aria-label', t === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
       btn.title = btn.getAttribute('aria-label');
     }
+    // Browser chrome (Safari / Android toolbar) follows the page background.
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#0e1318');
     document.dispatchEvent(new CustomEvent('wpw:theme', { detail: t }));
   }
 

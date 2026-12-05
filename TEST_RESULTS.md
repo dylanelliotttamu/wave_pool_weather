@@ -1,3 +1,5 @@
+> **Note (Dec 2026):** Poor ratings are no longer hidden, and a Fair tier was added. Every configured break is now rated Epic, Good, Fair or Poor in 45° steps (barrel: Epic ≤15°, Good ≤60°, Fair ≤105° from ideal; air: Epic inside the excellent range, Good ≤45°, Fair ≤90° outside it). The examples below describe the earlier logic; `tests/test_wind_ratings.py` covers the current rules.
+
 # Wind Ratings - Test Results Summary
 
 **Test Date:** 2026-05-20  
@@ -45,7 +47,7 @@
 
 ### Python Tests
 ```bash
-python3 scripts/test_wind_ratings.py
+python3 -m unittest tests.test_wind_ratings
 ```
 ✅ Validates all calculations
 
@@ -79,7 +81,7 @@ python3 -m http.server 8000
 ## Next Steps
 
 ### To Run Full Tests:
-1. `python3 scripts/test_wind_ratings.py` - Backend validation
+1. `python3 -m unittest tests.test_wind_ratings` - Backend validation
 2. `open test_wind_ratings.html` - Visual frontend test
 3. Copy test CSV files → Run with real UI
 
