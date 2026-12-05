@@ -1,241 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wave Pool News</title>
+    <meta name="description" content="Open wave pools, booking details and weather-aware visitor tips.">
+    <script>document.documentElement.dataset.theme=localStorage.getItem('wpw-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');</script>
     <link rel="icon" type="image/png" href="/assets/favicons/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicons/favicon.svg" />
     <link rel="shortcut icon" href="/assets/favicons/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicons/apple-touch-icon.png" />
     <link rel="manifest" href="/assets/favicons/site.webmanifest" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #2b3137;
-            --bg-deep: #1f252c;
-            --panel: #3d444c;
-            --panel-soft: #2d343b;
-            --text: #f2f5f7;
-            --muted: #aeb8c1;
-            --accent: #7be0d6;
-            --accent-2: #f5c96a;
-            --border: rgba(255,255,255,0.08);
-        }
-        body {
-            margin: 0;
-            font-family: 'Inter', 'Lato', sans-serif;
-            background:
-                radial-gradient(circle at top, rgba(123,224,214,0.14), transparent 34%),
-                linear-gradient(180deg, #1f252c 0%, #2b3137 48%, #242a31 100%);
-            color: var(--text);
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-        .navbar {
-            background-color: var(--bg-deep);
-            border-bottom: 1px solid var(--border);
-            overflow: hidden;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        .navbar a {
-            color: var(--muted);
-            text-align: center;
-            padding: 14px 20px;
-            text-decoration: none;
-            font-size: 17px;
-            transition: color 0.3s ease;
-        }
-        .navbar a:hover {
-            color: var(--accent-2);
-        }
-        .navbar a.active {
-            color: var(--accent);
-            border-bottom: 2px solid var(--accent);
-        }
-        .header {
-            position: relative;
-            text-align: center;
-            background: linear-gradient(135deg, rgba(18, 41, 58, 0.96) 0%, rgba(35, 87, 116, 0.9) 52%, rgba(100, 183, 165, 0.92) 100%);
-            color: white;
-            padding: 40px 20px 30px;
-        }
-        .header h1 {
-            margin: 0;
-            font-weight: 300;
-            letter-spacing: 2px;
-            font-size: 48px;
-        }
-        .header p {
-            max-width: 720px;
-            margin: 16px auto 0;
-            font-size: 14px;
-            color: rgba(255,255,255,0.86);
-            letter-spacing: 1px;
-            line-height: 1.8;
-        }
-        .content {
-            flex: 1;
-            padding: 30px 20px 40px;
-            max-width: 1080px;
-            margin: 0 auto;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .article,
-        .card {
-            background: linear-gradient(180deg, rgba(61, 68, 76, 0.94), rgba(45, 52, 59, 0.98));
-            border-radius: 18px;
-            padding: 24px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
-            border: 1px solid var(--border);
-        }
-        .article {
-            margin-bottom: 20px;
-        }
-        .article h2,
-        .card h3 {
-            margin-top: 0;
-            color: #ffffff;
-        }
-        .article p,
-        .card p,
-        .article li {
-            color: var(--muted);
-            letter-spacing: 1px;
-            font-size: 14px;
-            line-height: 1.7;
-        }
-        .article a,
-        .card a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-        .article a:hover,
-        .card a:hover {
-            text-decoration: underline;
-        }
-        ul {
-            padding-left: 1.2rem;
-        }
-        .card-list {
-            display: grid;
-            gap: 18px;
-        }
-        footer {
-            background-color: var(--bg-deep);
-            color: var(--muted);
-            text-align: center;
-            padding: 10px;
-            width: 100%;
-        }
-        /* Bottom navigation buttons */
-        .page-nav-row {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            justify-content: center;
-            padding: 30px 20px;
-            background: transparent;
-        }
-        .cta-btn {
-            background: linear-gradient(135deg, rgba(35, 87, 116, 0.95) 0%, rgba(100, 183, 165, 0.96) 100%);
-            color: #fff;
-            text-decoration: none;
-            padding: 12px 28px;
-            border-radius: 8px;
-            font-family: 'Inter', 'Lato', sans-serif;
-            font-size: 15px;
-            font-weight: 600;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-            transition: opacity 0.3s;
-        }
-        .cta-btn:hover { opacity: 0.85; }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/wpw.css">
+    <script src="assets/js/site.js" defer></script>
 </head>
-<body>
-    <div class="navbar">
-        <a href="index.html">Home</a>
-        <a href="pool_temp_forecasts.html">Pool Temperature Forecasts</a>
-        <a href="news.html" class="active">Wave Pool News</a>
-        <a href="about_contact.html">About/Contact</a>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="feedback.html">Feedback</a>
-    </div>
+<body data-page="news">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header id="site-nav"></header>
 
-    <div class="header">
-        <h1>Wave Pool News</h1>
-        <p>Latest updates on publicly open surf wave pools, session booking details, and weather-aware visitor tips for planning your next ride.</p>
-    </div>
-
-    <main class="content">
-        <section class="article">
-            <h2>Featured Open Wave Pools</h2>
-            <p>These publicly accessible wave pools are currently offering visitor sessions and reservations. Always confirm availability directly before booking, as schedules may change seasonally.</p>
-            <div class="card-list">
-                <div class="card">
-                    <h3>Waco Surf - Waco, Texas</h3>
-                    <p>Waco Surf remains one of the most accessible inland surf destinations in the U.S. Public sessions are generally released on a rolling schedule, and advanced booking is strongly recommended for weekends.</p>
-                    <p><strong>Book at:</strong> <a href="https://www.wacosurf.com" target="_blank" rel="noopener">wacosurf.com</a></p>
-                </div>
-                <div class="card">
-                    <h3>Palm Springs Surf Club - Palm Springs, California</h3>
-                    <p>Palm Springs Surf Club offers pool sessions and members-only windows. Public bookings are available through their website, with a strong focus on warm-weather afternoons.</p>
-                    <p><strong>Book at:</strong> <a href="https://palmspringssurfclub.com" target="_blank" rel="noopener">palmspringssurfclub.com</a></p>
-                </div>
-                <div class="card">
-                    <h3>URBNSURF Melbourne &amp; Sydney - Australia</h3>
-                    <p>URBNSURF operates two major wave pool venues in Australia. Both locations publish public session blocks and special event dates, making them ideal for international travelers seeking reliable pool waves.</p>
-                    <p><strong>Book at:</strong> <a href="https://urbnsurf.com" target="_blank" rel="noopener">urbnsurf.com</a></p>
-                </div>
-                <div class="card">
-                    <h3>Surf Ranch - Lemoore, California</h3>
-                    <p>Surf Ranch offers premium wave sessions and occasional public reservations. Availability can vary, so check the schedule often and sign up for release alerts.</p>
-                    <p><strong>Info at:</strong> <a href="https://www.kswaveco.com" target="_blank" rel="noopener">kswaveco.com</a></p>
+    <main id="main" class="page">
+        <div class="prose">
+            <div class="page-head">
+                <div>
+                    <span class="eyebrow">News</span>
+                    <h1>Wave Pool News</h1>
+                    <p>Latest updates on publicly open surf wave pools, session booking details, and weather-aware visitor tips for planning your next ride.</p>
                 </div>
             </div>
-        </section>
 
-        <section class="article">
-            <h2>Booking and Visit Planning Tips</h2>
-            <ul>
-                <li>Book at least 1-2 weeks in advance for weekend sessions, especially at popular pools like Waco Surf and URBNSURF.</li>
-                <li>Review cancellation and rescheduling policies before purchase; wave pool tickets often have strict session windows.</li>
-                <li>Check local weather and pool operating hours, since some locations adjust availability for heat, storms, or maintenance.</li>
-                <li>Bring proper gear for the conditions: sun protection for desert pools and a light wetsuit for cooler inland water.</li>
-            </ul>
-        </section>
+            <section class="panel">
+                <h2>Featured Open Wave Pools</h2>
+                <p>These publicly accessible wave pools are currently offering visitor sessions and reservations. Always confirm availability directly before booking, as schedules may change seasonally.</p>
+                <div class="news-list">
+                    <article class="news-item">
+                        <h3>Waco Surf - Waco, Texas</h3>
+                        <p>Waco Surf remains one of the most accessible inland surf destinations in the U.S. Public sessions are generally released on a rolling schedule, and advanced booking is strongly recommended for weekends.</p>
+                        <p><strong>Book at:</strong> <a href="https://www.wacosurf.com" target="_blank" rel="noopener">wacosurf.com</a></p>
+                    </article>
+                    <article class="news-item">
+                        <h3>Palm Springs Surf Club - Palm Springs, California</h3>
+                        <p>Palm Springs Surf Club offers pool sessions and members-only windows. Public bookings are available through their website, with a strong focus on warm-weather afternoons.</p>
+                        <p><strong>Book at:</strong> <a href="https://palmspringssurfclub.com" target="_blank" rel="noopener">palmspringssurfclub.com</a></p>
+                    </article>
+                    <article class="news-item">
+                        <h3>URBNSURF Melbourne &amp; Sydney - Australia</h3>
+                        <p>URBNSURF operates two major wave pool venues in Australia. Both locations publish public session blocks and special event dates, making them ideal for international travelers seeking reliable pool waves.</p>
+                        <p><strong>Book at:</strong> <a href="https://urbnsurf.com" target="_blank" rel="noopener">urbnsurf.com</a></p>
+                    </article>
+                    <article class="news-item">
+                        <h3>Surf Ranch - Lemoore, California</h3>
+                        <p>Surf Ranch offers premium wave sessions and occasional public reservations. Availability can vary, so check the schedule often and sign up for release alerts.</p>
+                        <p><strong>Info at:</strong> <a href="https://www.kswaveco.com" target="_blank" rel="noopener">kswaveco.com</a></p>
+                    </article>
+                </div>
+            </section>
 
-        <section class="article">
-            <h2>How Weather Impacts Wave Pool Sessions</h2>
-            <p>Weather can affect comfort and scheduling even when the wave itself is mechanically generated. High wind, extreme heat, or thunderstorms can lead to shorter sessions or temporary closures.</p>
-            <p>Wind direction can matter a lot depending on wave technology and pool orientation. At Waco, the dominant south wind is often offshore on the lefts, which can hold up faces and improve barrel shape, while the rights are usually more onshore in that same wind and can be better for airs and progressive sections.</p>
-            <p>Monitor forecasted temperature, wind speed, and humidity when planning your trip, and use this site to compare pool temperatures with local weather.</p>
-            <a href="pool_temp_forecasts.html">See Pool Temperature Forecasts</a>
-        </section>
+            <section class="panel">
+                <h2>Booking and Visit Planning Tips</h2>
+                <ul>
+                    <li>Book at least 1-2 weeks in advance for weekend sessions, especially at popular pools like Waco Surf and URBNSURF.</li>
+                    <li>Review cancellation and rescheduling policies before purchase; wave pool tickets often have strict session windows.</li>
+                    <li>Check local weather and pool operating hours, since some locations adjust availability for heat, storms, or maintenance.</li>
+                    <li>Bring proper gear for the conditions: sun protection for desert pools and a light wetsuit for cooler inland water.</li>
+                </ul>
+            </section>
+
+            <section class="panel">
+                <h2>How Weather Impacts Wave Pool Sessions</h2>
+                <p>Weather can affect comfort and scheduling even when the wave itself is mechanically generated. High wind, extreme heat, or thunderstorms can lead to shorter sessions or temporary closures.</p>
+                <p>Wind direction can matter a lot depending on wave technology and pool orientation. At Waco, the dominant south wind is often offshore on the lefts, which can hold up faces and improve barrel shape, while the rights are usually more onshore in that same wind and can be better for airs and progressive sections.</p>
+                <p>Monitor forecasted temperature, wind speed, and humidity when planning your trip, and use this site to compare pool temperatures with local weather.</p>
+                <div class="actions-row">
+                    <a class="btn primary" href="pool_temp_forecasts.html">See Pool Temperature Forecasts →</a>
+                    <a class="btn" href="dashboard.html">View Dashboard</a>
+                </div>
+            </section>
+        </div>
     </main>
 
-    <div class="page-nav-row">
-        <a href="index.html" class="cta-btn">← Back to Home</a>
-        <a href="pool_temp_forecasts.html" class="cta-btn">View Forecasts →</a>
-        <a href="dashboard.html" class="cta-btn">View Dashboard →</a>
-    </div>
-
-    <footer>
-        <p id="copyright">2026 Wave Pool Weather. All rights reserved.</p>
-        <p><a href="https://github.com/dylanelliotttamu/wave_pool_weather" target="_blank" rel="noopener noreferrer">View Source on GitHub</a></p>
-    </footer>
-
-    <script>
-        document.getElementById('copyright').textContent = new Date().getFullYear() + ' Wave Pool Weather. All rights reserved.';
-    </script>
+    <footer id="site-footer"></footer>
 </body>
 </html>
